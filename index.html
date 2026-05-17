@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusHR | Enterprise Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+    .sidebar-container { background: #0f172a; transition: all 0.3s ease; }
+    
+    .nav-link { 
+        display: flex; 
+        align-items: center; 
+        gap: 10px; /* Reduced gap */
+        padding: 8px 12px; /* Thinner padding */
+        border-radius: 6px; 
+        color: #94a3b8; 
+        transition: all 0.2s ease;
+        cursor: pointer; 
+        font-size: 0.8rem; /* Smaller font */
+        font-weight: 500;
+    }
+
+    /* Target the SVG specifically if not using Tailwind classes */
+    .nav-link svg {
+        width: 16px; 
+        height: 16px;
+    }
+
+    .nav-link:hover { background: rgba(255, 255, 255, 0.05); color: #f8fafc; }
+    .nav-link.active { background: #4f46e5; color: #ffffff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+    
+    /* Rest of your styles... */
+    .card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .status-badge { padding: 4px 12px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+    .modal-bg { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); }
+    .admin-only { display: none !important; }
+    .is-admin .admin-only { display: flex !important; }
+    .is-admin .admin-block { display: block !important; }
+</style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- LOGIN SCREEN -->
+<div id="login-screen" class="fixed inset-0 z-[5000] bg-slate-950 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-10">
+        <div class="text-center mb-10">
+            <!-- Logo Container -->
+            <div class="inline-flex mb-6">
+                <img src="img/modern_tech_hr.png" alt="ModernTech Logo" class="w-20 h-20 object-contain">
+            </div>
+            
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">ModernTech Solutions</h1>
+            <p class="text-slate-500 mt-2">Enterprise Resource Management</p>
+        </div>
+        <div class="space-y-6">
+            <div>
+                <label class="block]-8674+ text-xs font-bold text-slate-400 uppercase mb-2 tracking-widest">Select Access Portal</label>
+                <select id="login-role" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-semibold text-slate-700">
+                    <option value="admin">HR Administrator</option>
+                    <option value="employee">Staff Self-Service (Alice Johnson)</option>
+                </select>
+            </div>
+            <button onclick="handleLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-4 rounded-xl shadow-lg transition-all transform active:scale-95">
+                Enter Portal
+            </button>
+        </div>
+    </div>
+</div>
+
+    <!-- SIDEBAR -->
+<aside class="w-56 sidebar-container text-slate-300 flex flex-col hidden md:flex shrink-0">
+    <div class="p-6">
+        <div class="flex items-center gap-2">
+            <!-- Updated Logo Section -->
+            <img src="img/logo.png" alt="Logo" class="h-8 w-auto object-contain">
+            <span class="text-sm font-bold tracking-tight text-white whitespace-nowrap">
+                ModernTech Solutions
+            </span>
+        </div>
+    </div>
+    
+    <nav class="flex-1 px-3 space-y-0.5"> <!-- Tighter spacing -->
+        <div onclick="navigateTo('dashboard')" class="nav-link active" data-page="dashboard">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            <span>Dashboard</span>
+        </div>
+        
+        <div onclick="navigateTo('employees')" class="nav-link admin-only" data-page="employees">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <span>Employees</span>
+        </div>
+
+        <div onclick="navigateTo('leave')" class="nav-link" data-page="leave">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <span>Leave Management</span>
+        </div>
+
+        <div onclick="navigateTo('payroll')" class="nav-link" data-page="payroll">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span>Payroll</span>
+        </div>
+    </nav>
+
+    <div class="p-4 bg-slate-950 mt-auto">
+        <div class="flex items-center gap-2 mb-4 p-2 bg-slate-900 rounded-lg">
+            <div class="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center font-black text-white shrink-0 text-xs" id="user-avatar-initial">?</div>
+            <div class="overflow-hidden">
+                <p class="text-xs font-bold text-white truncate" id="user-display-name">User Name</p>
+                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest" id="user-display-role">Role</p>
+            </div>
+        </div>
+        <button onclick="handleLogout()" class="w-full py-2 bg-slate-800 hover:bg-red-900/40 text-slate-400 hover:text-red-400 rounded-lg transition-all border border-slate-700 text-[10px] font-bold">
+            Log Out System
+        </button>
+    </div>
+</aside>
+
+    <!-- CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-10">
+            <h2 id="page-title" class="text-xl font-black text-slate-900 tracking-tight uppercase">Dashboard</h2>
+            <div class="flex items-center gap-6">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest" id="header-date">Thursday, Oct 12</p>
+                    <p class="text-lg font-black text-slate-800" id="header-time">00:00:00 AM</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-10 space-y-10">
+            
+            <!-- PAGE: DASHBOARD -->
+            <div id="page-dashboard" class="page-content space-y-8 animate-in fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="card p-6 border-b-4 border-indigo-600">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Staff</p>
+                        <h3 class="text-4xl font-black text-slate-900 mt-2" id="stat-staff">0</h3>
+                    </div>
+                    <div class="card p-6 border-b-4 border-emerald-500">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Company Budget</p>
+                        <h3 class="text-4xl font-black text-slate-900 mt-2" id="stat-payroll">$0</h3>
+                    </div>
+                    <div class="card p-6 border-b-4 border-amber-500">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Leave Requests</p>
+                        <h3 class="text-4xl font-black text-slate-900 mt-2">12</h3>
+                    </div>
+                    <div class="card p-6 border-b-4 border-rose-500">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">New Files</p>
+                        <h3 class="text-4xl font-black text-slate-900 mt-2">5</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="card p-8">
+                        <h4 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+                            System Health
+                        </h4>
+                        <div class="space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-xl flex justify-between items-center">
+                                <span class="text-sm font-bold text-slate-600">Employee Records</span>
+                                <span class="text-xs font-black text-indigo-600">SECURE</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl flex justify-between items-center">
+                                <span class="text-sm font-bold text-slate-600">Payroll Engine</span>
+                                <span class="text-xs font-black text-emerald-600">ACTIVE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: EMPLOYEES (CRUD) -->
+            <div id="page-employees" class="page-content hidden space-y-8">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-black text-slate-900">Talent Pool</h3>
+                    <button onclick="openEmployeeModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-black text-sm transition-all shadow-lg shadow-indigo-200">
+                        Add New Member
+                    </button>
+                </div>
+                
+                <div class="card overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-900 text-[10px] uppercase text-slate-400 font-bold border-b border-slate-800">
+                            <tr>
+                                <th class="px-8 py-5">Ident / Name</th>
+                                <th class="px-8 py-5">Role & Dept</th>
+                                <th class="px-8 py-5">Status</th>
+                                <th class="px-8 py-5 text-right">Operational Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emp-table-body" class="divide-y text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE: LEAVE MANAGEMENT (Reference style) -->
+            <div id="page-leave" class="page-content hidden space-y-8">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-black text-slate-900">Leave Management</h3>
+                    <button onclick="openLeaveModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-black text-sm transition-all">
+                        Request Leave
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Annual Balance</p>
+                        <h4 class="text-3xl font-black text-indigo-600 mt-2">18 Days</h4>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Sick Leave</p>
+                        <h4 class="text-3xl font-black text-emerald-600 mt-2">12 Days</h4>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Unpaid Used</p>
+                        <h4 class="text-3xl font-black text-slate-400 mt-2">0 Days</h4>
+                    </div>
+                </div>
+
+                <div class="card overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 font-bold">
+                            <tr>
+                                <th class="px-8 py-4">ID</th>
+                                <th class="px-8 py-4">Employee Name</th>
+                                <th class="px-8 py-4">Type</th>
+                                <th class="px-8 py-4">Start Date</th>
+                                <th class="px-8 py-4">End Date</th>
+                                <th class="px-8 py-4">Status</th>
+                                <th class="px-8 py-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leave-table-body" class="divide-y text-sm">
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-8 py-4">1</td>
+                                <td class="px-8 py-4 font-bold">Alice Johnson</td>
+                                <td class="px-8 py-4">Annual</td>
+                                <td class="px-8 py-4">2025-07-15</td>
+                                <td class="px-8 py-4">2025-07-20</td>
+                                <td class="px-8 py-4"><span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold">Pending</span></td>
+                                <td class="px-8 py-4 text-right">
+                                    <div class="flex justify-end gap-3 admin-only">
+                                        <button class="text-emerald-600 font-bold hover:underline">Approve</button>
+                                        <button class="text-rose-600 font-bold hover:underline">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE: DOCUMENTS -->
+            <div id="page-documents" class="page-content hidden space-y-8">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-black text-slate-900">Document Management</h3>
+                    <button class="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-sm">Upload New Document</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="card p-6 flex flex-col items-center text-center">
+                        <div class="w-16 h-20 bg-indigo-50 text-indigo-600 flex items-center justify-center rounded-lg mb-4">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <h5 class="font-bold text-slate-800">Employment Contract</h5>
+                        <p class="text-xs text-slate-400 mt-1">PDF | 2.4 MB</p>
+                        <button class="mt-6 w-full py-2 bg-slate-50 hover:bg-slate-100 text-indigo-600 font-bold rounded-lg text-xs">Download File</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: REPORTS -->
+            <div id="page-reports" class="page-content hidden space-y-8">
+                <h3 class="text-2xl font-black text-slate-900">Operational Analytics</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="card p-8 bg-slate-900 text-white">
+                        <h4 class="font-black text-indigo-400 uppercase tracking-widest text-xs">Budget Allocation</h4>
+                        <div class="mt-10 space-y-6">
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-2 uppercase"><span>Engineering</span><span>$450k</span></div>
+                                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 w-3/4"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-2 uppercase"><span>Marketing</span><span>$120k</span></div>
+                                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 w-1/4"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-8">
+                        <h4 class="font-black text-slate-400 uppercase tracking-widest text-xs mb-6">Leave Distribution</h4>
+                        <div class="h-48 flex items-end gap-4">
+                            <div class="flex-1 bg-indigo-100 rounded-t-lg h-3/4"></div>
+                            <div class="flex-1 bg-indigo-200 rounded-t-lg h-1/2"></div>
+                            <div class="flex-1 bg-indigo-300 rounded-t-lg h-2/3"></div>
+                            <div class="flex-1 bg-indigo-500 rounded-t-lg h-full"></div>
+                        </div>
+                        <div class="flex justify-between mt-4 text-[10px] font-bold text-slate-400 uppercase">
+                            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: PAYROLL -->
+            <div id="page-payroll" class="page-content hidden">
+                <div class="card overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] font-bold uppercase text-slate-500">
+                            <tr><th class="px-8 py-5">Employee</th><th class="px-8 py-5">Salary</th><th class="px-8 py-5">Net Payable</th><th class="px-8 py-5 text-right">Actions</th></tr>
+                        </thead>
+                        <tbody id="payroll-body" class="divide-y text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL: EMPLOYEE CRUD -->
+    <div id="modal-employee" class="fixed inset-0 z-[6000] modal-bg hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] animate-in slide-in-from-bottom-10">
+            <div class="p-8 border-b bg-slate-50 flex justify-between items-center">
+                <h4 class="text-xl font-black text-slate-900 uppercase tracking-tight" id="emp-modal-title">New Employee Registration</h4>
+                <button onclick="closeEmployeeModal()" class="text-slate-400 hover:text-slate-900"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-10">
+                <form id="emp-form" class="grid grid-cols-2 gap-6">
+                    <input type="hidden" id="edit-id">
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Full Name</label>
+                        <input type="text" id="emp-name" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Email Address</label>
+                        <input type="email" id="emp-email" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Phone Number</label>
+                        <input type="tel" id="emp-phone" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Job Title</label>
+                        <input type="text" id="emp-title" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Department</label>
+                        <select id="emp-dept" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option>Engineering</option>
+                            <option>Marketing</option>
+                            <option>Sales</option>
+                            <option>HR</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Employment Type</label>
+                        <select id="emp-type" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option>Full-time</option>
+                            <option>Part-time</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Monthly Salary ($)</label>
+                        <input type="number" id="emp-salary" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Start Date</label>
+                        <input type="date" id="emp-start" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </form>
+            </div>
+            <div class="p-8 border-t bg-slate-50 flex justify-end gap-4">
+                <button onclick="closeEmployeeModal()" class="px-6 py-3 font-bold text-slate-500 hover:text-slate-800 transition-all">Cancel</button>
+                <button onclick="saveEmployee()" class="px-10 py-3 bg-slate-900 text-white rounded-xl font-black shadow-lg shadow-slate-200 transition-all transform active:scale-95">Commit Records</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PAYSLIP -->
+    <div id="payslip-modal" class="fixed inset-0 z-[7000] modal-bg hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="no-print p-6 bg-slate-50 border-b flex justify-between items-center">
+                <span class="text-xs font-black text-slate-400 tracking-widest">PAYROLL DOCUMENT</span>
+                <div class="flex gap-4">
+                    <button onclick="window.print()" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-xs font-black shadow-lg shadow-indigo-100 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        PRINT
+                    </button>
+                    <button onclick="document.getElementById('payslip-modal').classList.add('hidden')" class="text-slate-400 p-2 hover:bg-slate-200 rounded-full"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-12 bg-white" id="payslip-render"></div>
+        </div>
+    </div>
+
+    // code
+    <!-- LEAVE REQUEST MODAL -->
+<div id="leave-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+            <h3 class="text-xl font-black text-slate-900">Request Leave</h3>
+            <button onclick="closeLeaveModal()" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <form id="leave-form" class="p-6 space-y-4">
+            <div>
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Leave Type</label>
+                <select id="leave-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="Annual">Annual Leave</option>
+                    <option value="Sick">Sick Leave</option>
+                    <option value="Unpaid">Unpaid Leave</option>
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Start Date</label>
+                    <input type="date" id="leave-start" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">End Date</label>
+                    <input type="date" id="leave-end" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-xl transition-all mt-4">
+                Submit Request
+            </button>
+        </form>
+    </div>
+</div>
+    // code
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[9999] opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl text-xs font-black uppercase tracking-widest" id="toast-text"></div>
+    </div>
+
+    <script>
+        // Global state object to hold the application's current data
+        const state = {
+            currentUser: null, // Stores the profile of the logged-in user
+            employees: [
+                { id: '1001', name: 'Lwazi Mbeki', email: 'lwazi@nexus.hr', phone: '+27 82 456 7812', title: 'HR Manager', dept: 'HR', type: 'Full-time', salary: 55000, start: '2023-01-15', status: 'Active' },
+
+    { id: '1002', name: 'Ayanda Khumalo', email: 'ayanda@nexus.hr', phone: '+27 73 982 1145', title: 'Lead Developer', dept: 'Engineering', type: 'Full-time', salary: 82000, start: '2022-06-01', status: 'Active' },
+
+    { id: '1003', name: 'Thando Mokoena', email: 'thando@nexus.hr', phone: '+27 71 334 5567', title: 'Graphic Designer', dept: 'Marketing', type: 'Part-time', salary: 34000, start: '2024-03-20', status: 'Active' },
+
+    { id: '1004', name: 'Naledi Petersen', email: 'naledi@nexus.hr', phone: '+27 84 667 2310', title: 'Finance Officer', dept: 'Finance', type: 'Full-time', salary: 47000, start: '2021-09-10', status: 'Active' },
+
+    { id: '1005', name: 'Siyabonga Dlamini', email: 'siya@nexus.hr', phone: '+27 76 908 4432', title: 'System Administrator', dept: 'IT', type: 'Full-time', salary: 61000, start: '2020-11-05', status: 'Active' },
+
+    { id: '1006', name: 'Zanele Jacobs', email: 'zanele@nexus.hr', phone: '+27 81 224 7891', title: 'Software Engineer', dept: 'Engineering', type: 'Full-time', salary: 79000, start: '2024-01-08', status: 'Active' },
+
+    { id: '1007', name: 'Mihlali Ndlovu', email: 'mihlali@nexus.hr', phone: '+27 78 556 9921', title: 'UI/UX Designer', dept: 'Design', type: 'Full-time', salary: 50000, start: '2023-07-18', status: 'Active' },
+
+    { id: '1008', name: 'Kagiso Molefe', email: 'kagiso@nexus.hr', phone: '+27 72 441 6789', title: 'Backend Developer', dept: 'Engineering', type: 'Full-time', salary: 76000, start: '2022-02-14', status: 'Active' },
+
+    { id: '1009', name: 'Busisiwe Cele', email: 'busisiwe@nexus.hr', phone: '+27 83 117 2045', title: 'Marketing Coordinator', dept: 'Marketing', type: 'Part-time', salary: 36000, start: '2023-10-01', status: 'Active' },
+
+    { id: '1010', name: 'Rethabile Maseko', email: 'rethabile@nexus.hr', phone: '+27 74 665 8890', title: 'Project Manager', dept: 'Operations', type: 'Full-time', salary: 69000, start: '2021-05-22', status: 'Active' }
+            ]
+        };
+
+        // Function to simulate a login process
+        function handleLogin() {
+            // Get the selected role (admin or employee) from the dropdown
+            const role = document.getElementById('login-role').value;
+            state.currentUser = {
+                role: role,
+                name: role === 'admin' ? 'HR Director' : 'Alice Johnson',
+                id: role === 'admin' ? 'X' : '1001',
+            };
+
+            // Toggle CSS class on the body to show/hide admin-only UI elements
+            if(role === 'admin') document.body.classList.add('is-admin');
+            else document.body.classList.remove('is-admin');
+
+            // Update UI elements with the logged-in user's information
+            document.getElementById('user-display-name').textContent = state.currentUser.name;
+            document.getElementById('user-display-role').textContent = role;
+            document.getElementById('user-avatar-initial').textContent = state.currentUser.name[0]; // First letter of name
+            document.getElementById('login-screen').classList.add('hidden'); // Hide login overlay
+            
+            refreshUI();
+            showToast("System Access Granted: " + role);
+        }
+
+        // Simple logout function that refreshes the browser to reset state
+        function handleLogout() { location.reload(); }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(i => i.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            document.getElementById('page-title').textContent = pageId.charAt(0).toUpperCase() + pageId.slice(1);
+        }
+
+        function refreshUI() {
+            renderEmployeeTable(); // Redraw employee list
+            renderPayroll(); // Redraw payroll list
+            // Update the "Total Staff" stat card
+            document.getElementById('stat-staff').textContent = state.employees.length;
+            // Calculate total payroll using reduce
+            const total = state.employees.reduce((sum, e) => sum + e.salary, 0);
+            // Format the total as "k" (e.g., $55.2k)
+            document.getElementById('stat-payroll').textContent = '$' + (total/1000).toFixed(1) + 'k';
+        }
+
+        function renderEmployeeTable() {
+            const tbody = document.getElementById('emp-table-body');
+            tbody.innerHTML = state.employees.map(e => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-8 py-5">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center font-black text-slate-400 text-xs">${e.id}</div>
+                            <div>
+                                <p class="font-black text-slate-800">${e.name}</p>
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">${e.email}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-8 py-5">
+                        <p class="font-bold text-slate-700">${e.title}</p>
+                        <p class="text-[10px] text-indigo-500 uppercase font-black">${e.dept}</p>
+                    </td>
+                    <td class="px-8 py-5">
+                        <span class="status-badge bg-emerald-100 text-emerald-700">Active</span>
+                    </td>
+                    <td class="px-8 py-5 text-right">
+                        <div class="flex justify-end gap-4 admin-block hidden">
+                            <button onclick="editEmployee('${e.id}')" class="text-indigo-600 font-bold hover:underline">Edit</button>
+                            <button onclick="deleteEmployee('${e.id}')" class="text-rose-500 font-bold hover:underline">Delete</button>
+                        </div>
+                        <button onclick="viewFullProfile('${e.id}')" class="text-slate-400 font-bold hover:text-slate-900 transition-colors">View All</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Opens the popup modal to either add a new employee or edit an existing one
+        function openEmployeeModal(editId = null) {
+            const modal = document.getElementById('modal-employee');
+            const form = document.getElementById('emp-form');
+            form.reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('emp-modal-title').textContent = "New Employee Registration";
+            
+            if(editId) {
+                const e = state.employees.find(emp => emp.id === editId);
+                document.getElementById('edit-id').value = e.id;
+                document.getElementById('emp-name').value = e.name;
+                document.getElementById('emp-email').value = e.email;
+                document.getElementById('emp-phone').value = e.phone;
+                document.getElementById('emp-title').value = e.title;
+                document.getElementById('emp-dept').value = e.dept;
+                document.getElementById('emp-type').value = e.type;
+                document.getElementById('emp-salary').value = e.salary;
+                document.getElementById('emp-start').value = e.start;
+                document.getElementById('emp-modal-title').textContent = "Modify Record: " + e.id;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        // Helper to close the modal
+        function closeEmployeeModal() { document.getElementById('modal-employee').classList.add('hidden'); }
+
+        // Handles the submission of the employee form (Add/Update)
+        function saveEmployee() {
+            const form = document.getElementById('emp-form');
+            if(!form.reportValidity()) return;
+
+            const editId = document.getElementById('edit-id').value;
+            const data = {
+                id: editId || (Math.floor(Math.random() * 9000) + 1000).toString(),
+                name: document.getElementById('emp-name').value,
+                email: document.getElementById('emp-email').value,
+                phone: document.getElementById('emp-phone').value,
+                title: document.getElementById('emp-title').value,
+                dept: document.getElementById('emp-dept').value,
+                type: document.getElementById('emp-type').value,
+                salary: parseInt(document.getElementById('emp-salary').value),
+                start: document.getElementById('emp-start').value,
+                status: 'Active'
+            };
+
+            if(editId) {
+                const idx = state.employees.findIndex(e => e.id === editId);
+                state.employees[idx] = data;
+                showToast("Record Updated Successfully");
+            } else {
+                state.employees.unshift(data);
+                showToast("Employee Added to Database");
+            }
+
+            closeEmployeeModal();
+            refreshUI();
+        }
+
+        function editEmployee(id) { openEmployeeModal(id); }
+
+        function deleteEmployee(id) {
+            if(!confirm("Are you sure you want to permanently remove this record?")) return;
+            state.employees = state.employees.filter(e => e.id !== id);
+            refreshUI();
+            showToast("Employee Record Purged");
+        }
+
+        // Generates the Payroll table rows
+        function renderPayroll() {
+            const tbody = document.getElementById('payroll-body');
+            // If admin, show everyone. If employee, filter only to show their own data.
+            const data = state.currentUser.role === 'admin' ? state.employees : state.employees.filter(e => e.id === state.currentUser.id);
+
+            tbody.innerHTML = data.map(e => {
+                const tax = e.salary * 0.15; // Calculate 15% tax
+                const net = e.salary - tax; // Calculate net pay
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-8 py-5"><p class="font-bold text-slate-800">${e.name}</p></td>
+                        <td class="px-8 py-5 text-slate-500 font-bold">$${e.salary.toLocaleString()}</td>
+                        <td class="px-8 py-5 text-indigo-600 font-black">$${net.toLocaleString()}</td>
+                        <td class="px-8 py-5 text-right">
+                            <button onclick="generatePayslip('${e.id}')" class="bg-slate-900 text-white px-4 py-2 rounded-lg font-bold text-[10px] uppercase tracking-widest transition-all">Generate PDF</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Creates a printable payslip view in a modal
+        function generatePayslip(id) {
+            const e = state.employees.find(emp => emp.id === id);
+            const tax = e.salary * 0.15;
+            const net = e.salary - tax;
+            
+            // Build the payslip UI using the employee's calculated data
+            document.getElementById('payslip-render').innerHTML = `
+                <div class="border-b-4 border-slate-900 pb-10 mb-10">
+                    <h2 class="text-3xl font-black text-indigo-600 tracking-tighter">NEXUS HR ENTERPRISE</h2>
+                    <p class="text-xs text-slate-400 mt-2 font-bold uppercase tracking-widest">Digital Payroll Solutions</p>
+                </div>
+                <div class="grid grid-cols-2 gap-10 mb-10">
+                    <div>
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Recipient</p>
+                        <p class="text-xl font-black text-slate-900">${e.name}</p>
+                        <p class="text-sm font-bold text-slate-500">${e.title}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Payment Reference</p>
+                        <p class="text-lg font-black text-slate-900">REF-${id}-2026</p>
+                    </div>
+                </div>
+                <div class="space-y-4 mb-10">
+                    <div class="flex justify-between p-4 bg-slate-50 rounded-xl"><span>Basic Salary</span><span class="font-bold">$${e.salary.toLocaleString()}</span></div>
+                    <div class="flex justify-between p-4 bg-slate-50 rounded-xl text-rose-500"><span>Withholding Tax (15%)</span><span class="font-bold">-$${tax.toLocaleString()}</span></div>
+                </div>
+                <div class="bg-indigo-600 p-8 rounded-3xl text-white flex justify-between items-center shadow-xl shadow-indigo-100">
+                    <div><p class="text-xs font-bold opacity-70 uppercase tracking-widest">Net Compensation</p><p class="text-4xl font-black">$${net.toLocaleString()}</p></div>
+                    <div class="text-right"><div class="w-20 h-20 border-4 border-white/20 rounded-full flex items-center justify-center opacity-30 text-[8px] font-bold">DIGITAL SEAL</div></div>
+                </div>
+            `;
+            document.getElementById('payslip-modal').classList.remove('hidden');
+        }
+
+        function showToast(text) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            t.classList.remove('opacity-0', 'translate-y-10');
+            setTimeout(() => t.classList.add('opacity-0', 'translate-y-10'), 3000);
+        }
+
+        // Live Clock Update Logic
+        setInterval(() => {
+            const now = new Date(); // Get current time/date
+            document.getElementById('header-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+            document.getElementById('header-time').textContent = now.toLocaleTimeString();
+        }, 1000); // Runs every 1 second (1000ms)
+
+
+        // code
+        // Function to open the modal
+function openLeaveModal() {
+    document.getElementById('leave-modal').classList.remove('hidden');
+}
+
+// Function to close the modal
+function closeLeaveModal() {
+    document.getElementById('leave-modal').classList.add('hidden');
+    document.getElementById('leave-form').reset();
+}
+
+// Handle Form Submission
+document.getElementById('leave-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // 1. Get Values
+    const type = document.getElementById('leave-type').value;
+    const start = document.getElementById('leave-start').value;
+    const end = document.getElementById('leave-end').value;
+    const name = document.getElementById('user-display-name').innerText; // Pulls from your sidebar profile
+
+    // 2. Create New Row
+    const tableBody = document.getElementById('leave-table-body');
+    const newId = tableBody.children.length + 1;
+    
+    const newRow = `
+        <tr class="hover:bg-slate-50 animate-in fade-in slide-in-from-top-2 duration-300">
+            <td class="px-8 py-4">${newId}</td>
+            <td class="px-8 py-4 font-bold">${name}</td>
+            <td class="px-8 py-4">${type}</td>
+            <td class="px-8 py-4">${start}</td>
+            <td class="px-8 py-4">${end}</td>
+            <td class="px-8 py-4">
+                <span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold">Pending</span>
+            </td>
+            <td class="px-8 py-4 text-right">
+                <div class="flex justify-end gap-3 admin-only">
+                    <button class="text-emerald-600 font-bold hover:underline" onclick="this.closest('tr').remove()">Cancel</button>
+                </div>
+            </td>
+        </tr>
+    `;
+
+    // 3. Add to Table & Close
+    tableBody.insertAdjacentHTML('afterbegin', newRow);
+    closeLeaveModal();
+    
+    // Optional: Alert the user
+    alert("Leave request submitted successfully!");
+});
+
+// Close modal if user clicks outside the white box
+window.onclick = function(event) {
+    const modal = document.getElementById('leave-modal');
+    if (event.target == modal) {
+        closeLeaveModal();
+    }
+}
+        // code
+        
+
+    </script>
+</body>
+</html>
